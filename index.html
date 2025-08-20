@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy 3rd Anniversary, My Love 💖</title>
+  <meta name="description" content="A tiny love website with memories, cute animations, and 100 reasons why I love you." />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Neonderthaw&display=swap" rel="stylesheet" />
+
+  <!-- Confetti (tiny lib) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0f0f14;            /* page background */
+      --card:#181821;          /* card background */
+      --text:#ffffff;          /* main text */
+      --sub:#b7b9c3;           /* secondary text */
+      --accent:#ff72b6;        /* pink */
+      --accent-2:#7ee0ff;      /* cyan */
+      --glow:0 0 30px rgba(255,114,182,.45);
+      --radius:22px;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:radial-gradient(1000px 700px at 80% -10%, rgba(255,114,182,.15), transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, rgba(126,224,255,.12), transparent 60%), var(--bg);
+      color:var(--text); font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      overflow-x:hidden;
+    }
+    a{color:inherit; text-decoration:none}
+    .container{width:min(1100px, 92%); margin:0 auto}
+    .btn{
+      display:inline-flex; align-items:center; gap:.6rem; border:none; cursor:pointer;
+      background:linear-gradient(135deg, var(--accent), #ffa3d1 60%);
+      color:#0b0b0e; font-weight:700; padding:.9rem 1.2rem; border-radius:999px; box-shadow:var(--shadow);
+      transition:transform .15s ease, filter .2s ease; filter:drop-shadow(0 8px 18px rgba(255,114,182,.35));
+    }
+    .btn:hover{ transform:translateY(-2px) }
+    .ghost{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.15) }
+
+    /* NAV */
+    nav{
+      position:fixed; z-index:100; top:18px; left:0; right:0; display:flex; justify-content:center;
+    }
+    .nav{
+      backdrop-filter: blur(10px);
+      background:rgba(24,24,33,.6); border:1px solid rgba(255,255,255,.12);
+      border-radius:999px; padding:.35rem; display:flex; gap:.35rem; box-shadow:var(--shadow);
+    }
+    .nav a{padding:.65rem 1rem; border-radius:999px; color:var(--sub); font-weight:600}
+    .nav a.active, .nav a:hover{ color:#111; background:linear-gradient(135deg, var(--accent), #ffd7ec) }
+
+    /* HERO */
+    header{
+      position:relative; min-height:100svh; display:grid; place-items:center; overflow:hidden;
+    }
+    .hero{
+      text-align:center; padding:120px 0 80px; position:relative; z-index:2;
+    }
+    .headline{
+      font-family:Neonderthaw, cursive; font-size:clamp(42px, 10vw, 110px); line-height:1; color:var(--accent);
+      text-shadow:0 10px 40px rgba(255,114,182,.45);
+    }
+    .subline{color:var(--sub); font-size:clamp(14px, 2.4vw, 18px)}
+
+    /* HEARTS BG */
+    .hearts{
+      position:absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none;
+    }
+    .heart{ position:absolute; width:22px; height:22px; transform:translate(-50%, -50%) rotate(45deg); opacity:.9; }
+    .heart::before, .heart::after{
+      content:""; position:absolute; width:22px; height:22px; background:currentColor; border-radius:50%;
+    }
+    .heart{ background:currentColor }
+    .heart::before{ left:-11px }
+    .heart::after{ top:-11px }
+
+    /* SECTIONS */
+    section{ padding:80px 0 }
+    .section-title{ font-size:clamp(26px, 5vw, 46px); margin:0 0 18px; text-align:center }
+    .section-sub{ text-align:center; color:var(--sub); margin:0 auto 40px; max-width:720px }
+
+    /* MEMORIES (slider) */
+    .slider-wrap{ position:relative }
+    .slider{ display:grid; grid-auto-flow:column; grid-auto-columns:75%; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px; }
+    @media(min-width:900px){ .slider{ grid-auto-columns:33% } }
+    .slide{ position:relative; scroll-snap-align:center; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .slide img{ width:100%; height:280px; object-fit:cover; display:block; filter:saturate(1.05) contrast(1.02) }
+    .polaroid{ padding:16px 16px 22px; }
+    .caption{ color:var(--sub); font-size:.95rem; margin-top:6px }
+    .ctrls{ position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; pointer-events:none }
+    .ctrls button{ pointer-events:auto }
+
+    /* WISH (typewriter) */
+    .typewrap{ display:grid; place-items:center; text-align:center }
+    .type{ font-size:clamp(22px, 4.2vw, 42px); font-weight:700; }
+    .cursor{ display:inline-block; width:2px; height:1em; background:var(--text); animation:blink 1s steps(1) infinite; margin-left:.2rem }
+    @keyframes blink{ 50%{ opacity:0 } }
+
+    /* 100 REASONS */
+    .reasons{ display:grid; grid-template-columns:1fr; gap:14px }
+    @media(min-width:780px){ .reasons{ grid-template-columns:1fr 1fr } }
+    .reason{ background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.09); padding:16px 18px; border-radius:16px; box-shadow:var(--shadow);
+      display:flex; gap:12px; align-items:flex-start }
+    .num{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-weight:800; color:#111;
+      background:linear-gradient(135deg, #fff, #ffd7ec); box-shadow:var(--glow) }
+    .txt{ line-height:1.5 }
+
+    /* FOOTER */
+    footer{ padding:60px 0 100px; text-align:center; color:var(--sub) }
+
+    /* floating cursor hearts */
+    .trail-heart{ position:fixed; left:0; top:0; width:14px; height:14px; transform:translate(-50%,-50%) rotate(45deg);
+      background:var(--accent); opacity:.8; pointer-events:none; border-radius:2px }
+    .trail-heart::before, .trail-heart::after{ content:""; position:absolute; width:14px; height:14px; background:var(--accent); border-radius:50% }
+    .trail-heart::before{ left:-7px }
+    .trail-heart::after{ top:-7px }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav">
+      <a href="#home" class="active">Home</a>
+      <a href="#memories">Memories</a>
+      <a href="#wish">Wish</a>
+      <a href="#reasons">100 Reasons</a>
+      <a href="#music">Song</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="home">
+    <div class="hearts" id="bgHearts" aria-hidden="true"></div>
+    <div class="container hero">
+      <h1 class="headline" id="headline">Happy 3rd Anniversary, My Love</h1>
+      <p class="subline">From the first laugh to forever – this is our little corner of the internet 💞</p>
+      <div style="margin-top:24px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+        <a class="btn" href="#memories">Start the throwback</a>
+        <button class="btn ghost" id="partyBtn" title="Confetti!">🎉 Celebrate</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MEMORIES / SLIDER -->
+  <section id="memories">
+    <div class="container" bis_skin_checked="1">
+      <h2 class="section-title">Our Memories 📷</h2>
+      <p class="section-sub">A small timeline of moments that made us <b>us</b>. You can replace these photos with your own in the <code>images/</code> folder when you deploy.</p>
+
+      <div class="slider-wrap" bis_skin_checked="1">
+        <div class="ctrls" bis_skin_checked="1">
+          <button class="btn ghost" id="prev">⟵</button>
+          <button class="btn ghost" id="next">⟶</button>
+        </div>
+        <div class="slider" id="slider" bis_skin_checked="1">
+          <!-- Repeatable slide card -->
+          <article class="slide">
+            <img src="./Happy 3rd Anniversary, My Love 💖_files/WhatsApp Image 2025-08-20 at 10.34.35_bc6e34ed.jpg">
+            <div class="polaroid" bis_skin_checked="1">
+              <h3>The swaggiest Filipino rapper🎤</h3>
+              <p class="caption">I'm your biggest fan</p>
+            </div>
+          </article>
+          <article class="slide">
+            <img src="./Happy 3rd Anniversary, My Love 💖_files/WhatsApp Image 2025-08-20 at 10.34.36_1ae89175.jpg">
+            <div class="polaroid" bis_skin_checked="1">
+              <h3>I believe in miracles because you drew this long before you knew me</h3>
+              <p class="caption">I can't wait to buy new art materials for you</p>
+            </div>
+          </article>
+          <article class="slide">
+            <img src="./Happy 3rd Anniversary, My Love 💖_files/WhatsApp Image 2025-08-20 at 10.34.36_a206eb8e.jpg">
+            <div class="polaroid" bis_skin_checked="1">
+              <h3>My jaw is on the floor</h3>
+              <p class="caption">Ang ganda mo beh</p>
+            </div>
+          </article>
+          <article class="slide">
+            <img src="./Happy 3rd Anniversary, My Love 💖_files/WhatsApp Image 2025-08-20 at 10.34.36_b6c439c4.jpg">
+            <div class="polaroid" bis_skin_checked="1">
+              <h3>Your husband btw</h3>
+              <p class="caption">I'm sure you're kilig while seeing all this</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISH (TYPEWRITER) -->
+  <section id="wish">
+    <div class="container typewrap">
+      <h2 class="section-title">A Little Message 💌</h2>
+      <p class="section-sub">Here’s to us, here’s to now, and here’s to everything ahead.</p>
+      <div class="type" aria-live="polite" aria-label="Anniversary wish">
+        <span id="typewriter"></span><span class="cursor"></span>
+      </div>
+      <div style="margin-top:22px"><button class="btn" id="replayType">↻ Replay</button></div>
+    </div>
+  </section>
+
+  <!-- 100 REASONS -->
+  <section id="reasons">
+    <div class="container">
+      <h2 class="section-title">100 Reasons Why I Love You ❤️</h2>
+      <p class="section-sub">A hundred tiny truths that add up to one big forever.</p>
+      <div class="reasons" id="reasonsList"></div>
+      <div style="text-align:center; margin-top:26px">
+        <button class="btn" id="confettiEnd">Make it rain confetti 🎊</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section id="music">
+    <div class="container">
+      <h2 class="section-title">Our Song 🎼</h2>
+      <p class="section-sub">Hit play and read through our story. (Replace the file later with your own MP3.)</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:center">
+        <audio id="player" controls preload="none" style="width:min(560px, 96%)">
+          <source src="Bawat Piyesa 4.mp3" type="audio/mpeg" />
+          Your browser does not support the audio element.
+        </audio>
+        <button class="btn ghost" id="toggleBGM">▶️ Play/Pause</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      Made with 💖 by <span id="byName">You</span> — for <span id="herName">Her</span>. Forever and always.
+    </div>
+  </footer>
+
+  <script>
+    /* =========================
+       PERSONALIZE THESE FIELDS
+       ========================= */
+    const SETTINGS = {
+      herName: "My Love",        // e.g., "Aarushi"
+      byName: "Your Name",       // your name
+      landingTitle: "Happy 3rd Anniversary, My Love", // headline text
+      monthWish: "Happy 3rd Month Anniversary, my love. You are my home, my peace, my happiest adventure.",
+      // Optional: link an MP3 (same folder or hosted). Leave blank to skip.
+      songSrc: "", // e.g., "our-song.mp3"
+    };
+
+    /* ==== NAV ACTIVE LINK ON SCROLL ==== */
+    const links=[...document.querySelectorAll('.nav a')];
+    const ids=links.map(a=>document.querySelector(a.getAttribute('href')));
+    const obs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){
+        links.forEach(a=>a.classList.remove('active'));
+        const active = links.find(a=>a.getAttribute('href')==='#'+e.target.id);
+        active?.classList.add('active');
+      }});
+    },{ rootMargin:"-40% 0px -50% 0px", threshold:0 });
+    ids.forEach(s=>s&&obs.observe(s));
+
+    /* ==== HERO TEXT/NAME SETUP ==== */
+    const headline=document.getElementById('headline');
+    const byName=document.getElementById('byName');
+    const herName=document.getElementById('herName');
+    headline.textContent = SETTINGS.landingTitle;
+    byName.textContent = SETTINGS.byName; herName.textContent = SETTINGS.herName;
+
+    /* ==== BACKGROUND FLOATING HEARTS ==== */
+    const bg = document.getElementById('bgHearts');
+    const rand=(min,max)=>Math.random()*(max-min)+min;
+    function spawnHeart(){
+      const h=document.createElement('div');
+      h.className='heart';
+      const hue = Math.random()<.5 ? 330 : 195; // pink or cyan family
+      h.style.color=`hsl(${hue}, 95%, ${rand(55,70)}%)`;
+      h.style.left=rand(0,100)+'%';
+      h.style.top='110%';
+      const dur=rand(8,16); const drift=rand(-30,30);
+      h.animate([
+        { transform:`translate(-50%,0) rotate(45deg)`, opacity:.15 },
+        { offset:.5, transform:`translate(calc(-50% + ${drift}px), -65vh) rotate(45deg)`, opacity:.6 },
+        { transform:`translate(calc(-50% + ${drift*1.8}px), -120vh) rotate(45deg)`, opacity:0 }
+      ],{ duration: dur*1000, easing:'linear' }).onfinish = ()=> h.remove();
+      bg.appendChild(h);
+    }
+    setInterval(spawnHeart, 900);
+
+    /* ==== SLIDER CONTROLS ==== */
+    const slider=document.getElementById('slider');
+    const prev=document.getElementById('prev');
+    const next=document.getElementById('next');
+    prev.addEventListener('click',()=> slider.scrollBy({left:-slider.clientWidth*.8, behavior:'smooth'}));
+    next.addEventListener('click',()=> slider.scrollBy({left: slider.clientWidth*.8, behavior:'smooth'}));
+
+    /* ==== TYPEWRITER WISH ==== */
+    const msg = SETTINGS.monthWish;
+    const out = document.getElementById('typewriter');
+    let typing; let i=0;
+    function typeIt(){
+      cancelAnimationFrame(typing); out.textContent=''; i=0;
+      const step = ()=>{ out.textContent = msg.slice(0, ++i); if(i<msg.length) typing=requestAnimationFrame(step); };
+      step();
+    }
+    typeIt();
+    document.getElementById('replayType').addEventListener('click', typeIt);
+
+    /* ==== 100 REASONS ==== */
+    const reasons=[
+      "You make me smile every day.",
+      "You are so beautiful, inside and out.",
+      "I love your music taste.",
+      "I love playing games with you.",
+      "I love that your family knows about me",
+      "When you're feeling sad, I am all you need",
+      "I love your fashion sense",
+      "I love how you match my freak.",
+      "You are so caring.",
+      "You're so supportive",
+      "I love listening to your voice",
+      "I love how you're confused when I'm talking something nerdy",
+      "I love telling you about my day.",
+      "I always pray for your wellbeing.",
+      "I love how you make me feel special.",
+      "You're all I've ever wanted.",
+      "I love how you make me laugh.",
+      "You listen—really listen.",
+      "Your thoughtful surprises.",
+      "I love how you make me feel close even when we’re miles apart.",
+      "You laugh at my bad jokes.",
+      "I love the way you remind me to take care of myself.",
+      "Your eyes when you’re excited.",
+      "You’re patient with me.",
+      "You celebrate my wins like yours.",
+      "You’ve seen my worst and stayed.",
+      "You inspire me to dream bigger.",
+      "We’re goofy together.",
+      "Your good morning and good night texts.",
+      "You don’t give up on us.",
+      "I love that you believe in us, no matter how far we are.",
+      "You trust me with your heart.",
+      "You’re my safe place.",
+      "You look cute in every outfit.",
+      "Your curiosity about everything.",
+      "How you hype me up.",
+      "I love the way we dream about our future together.",
+      "Because our time zones can’t stop our connection.",
+      "We share memes and memories.",
+      "I love how you make ordinary chats feel so special.",
+      "Your little notes and messages.",
+      "The way you say “we got this.”",
+      "You make long calls feel too short.",
+      "You’re my peace on noisy days.",
+      "Because even across screens, you still make my heart race.",
+      "You make me feel chosen.",
+      "You’re my favorite hello.",
+      "You’re my hardest goodbye.",
+      "You're just different.",
+      "You look at me like I matter.",
+      "You forgive me when I mess up.",
+      "You make me laugh till my stomach hurts.",
+      "I love how you make our LDR feel worth every second.",
+      "You give the warmest hugs.",
+      "You accept me completely.",
+      "You’re the prettiest person to me.",
+      "I love how we’ve created our own world online.",
+      "You’re my partner in crime.",
+      "You’re honest even when it’s hard.",
+      "You make me feel understood.",
+      "You’re thoughtful and caring.",
+      "You’re the first person I want to tell things to.",
+      "You support my dreams.",
+      "You make time for me.",
+      "You make me laugh on sad days.",
+      "You’re my favorite adventure.",
+      "Your eyes sparkle when you’re happy.",
+      "You’re my lucky charm.",
+      "We share the same weird humor.",
+      "You make food taste better somehow.",
+      "You make me feel seen.",
+      "You’re strong and soft at once.",
+      "You love me in my language.",
+      "You’re the best cuddle partner.",
+      "You hype my selfies.",
+      "You respect my boundaries.",
+      "You’re my favorite notification.",
+      "You hold space for my feelings.",
+      "You make holidays extra special.",
+      "I love how you remember little details about me even though we’re far away.",
+      "You kiss my forehead.",
+      "You’re my favorite storyteller.",
+      "You make me feel lucky.",
+      "You’re my calm and my chaos.",
+      "You look adorable when focused.",
+      "You share your world with me.",
+      "You’re my person.",
+      "You’re the best part of my day.",
+      "You make plans for our future.",
+      "You choose me—every day.",
+      "You’re magic to me.",
+      "You love me for who I am.",
+      "You’re my sunshine and moonlight.",
+      "You make me feel cherished.",
+      "You’re the reason I believe in love.",
+      "You make me feel safe.",
+      "You’re my favorite habit.",
+      "You’re my greatest gift.",
+      "You’re everything I asked for.",
+      "You’re the home I found in a person.",
+      "You and me—always and forever.",
+      "Because you are you."
+    ];
+    // If list < 100, we'll auto-duplicate with slight variations to reach 100.
+    function expandTo100(arr){
+      const base=[...arr];
+      let i=1;
+      while(arr.length<100){ arr.push(base[(arr.length)%base.length] + (arr.length>=base.length?` (${++i})`:'')); }
+      return arr.slice(0,100);
+    }
+    const list=expandTo100(reasons);
+    const listEl=document.getElementById('reasonsList');
+    list.forEach((r,idx)=>{
+      const item=document.createElement('div'); item.className='reason';
+      item.innerHTML=`<div class="num">${String(idx+1).padStart(2,'0')}</div><div class="txt">${r}</div>`;
+      listEl.appendChild(item);
+    });
+
+    /* ==== CONFETTI ==== */
+    const partyBtn=document.getElementById('partyBtn');
+    function doConfetti(){
+      const end=Date.now()+600;
+      (function frame(){
+        confetti({ particleCount: 5, startVelocity:25, spread: 70, origin: { x: Math.random(), y: Math.random()*0.3+0.1 } });
+        if(Date.now()<end) requestAnimationFrame(frame);
+      })();
+    }
+    partyBtn.addEventListener('click', doConfetti);
+    document.getElementById('confettiEnd').addEventListener('click', doConfetti);
+
+    /* ==== CURSOR HEART TRAIL ==== */
+    let trailTimeout;
+    window.addEventListener('mousemove', (e)=>{
+      const h=document.createElement('div'); h.className='trail-heart';
+      h.style.left=e.clientX+'px'; h.style.top=e.clientY+'px'; h.style.scale= String(0.8+Math.random()*0.6);
+      document.body.appendChild(h);
+      const anim=h.animate([
+        { transform:`translate(-50%,-50%) rotate(45deg)`, opacity:.9 },
+        { transform:`translate(-50%,-70%) rotate(45deg)`, opacity:0 }
+      ],{ duration: 700 });
+      anim.onfinish=()=>h.remove();
+      clearTimeout(trailTimeout);
+      trailTimeout=setTimeout(()=>{ document.querySelectorAll('.trail-heart').forEach(n=>n.remove()); }, 1000);
+    });
+
+    /* ==== MUSIC CONTROLS ==== */
+    const player=document.getElementById('player');
+    if(SETTINGS.songSrc){ player.querySelector('source').src = SETTINGS.songSrc; player.load(); }
+    document.getElementById('toggleBGM').addEventListener('click', ()=>{
+      if(player.paused) player.play(); else player.pause();
+    });
+
+    /* ==== SMOOTH SCROLL for internal links (Safari fix) ==== */
+    document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+      const id=a.getAttribute('href'); if(id.length>1){ e.preventDefault(); document.querySelector(id)?.scrollIntoView({behavior:'smooth'}); }
+    }));
+  </script>
+</body>
+</html>
